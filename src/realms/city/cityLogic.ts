@@ -7,6 +7,7 @@ export enum TileType {
     PARK = 3,
 }
 
+
 export interface CityState {
     width: number;
     height: number;
@@ -15,6 +16,7 @@ export interface CityState {
     // Actions
     initializeCity: (width: number, height: number) => void;
     placeBuilding: (x: number, y: number, type: TileType) => boolean;
+    demolishBuilding: (x: number, y: number) => boolean;
     getTile: (x: number, y: number) => TileType;
 }
 
@@ -40,6 +42,19 @@ export const useCityStore = create<CityState>((set, get) => ({
 
         const newTiles = [...tiles];
         newTiles[index] = type;
+        set({ tiles: newTiles });
+        return true;
+    },
+
+    demolishBuilding: (x, y) => {
+        const { width, height, tiles } = get();
+        if (x < 0 || x >= width || y < 0 || y >= height) return false;
+
+        const index = y * width + x;
+        if (tiles[index] === TileType.EMPTY) return false; // Nothing to demolish
+
+        const newTiles = [...tiles];
+        newTiles[index] = TileType.EMPTY;
         set({ tiles: newTiles });
         return true;
     },

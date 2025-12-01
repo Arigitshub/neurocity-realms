@@ -1,6 +1,6 @@
-import { Stage, Container, Graphics, Text } from '@pixi/react';
+import { Stage, Container, Graphics } from '@pixi/react';
 import { useParkTDStore, Point } from './parkTDLogic';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useGameState } from '../../state/gameState';
 import { Realm } from '../../core/realms';
 import * as PIXI from 'pixi.js';

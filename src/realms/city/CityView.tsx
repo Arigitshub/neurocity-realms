@@ -1,8 +1,9 @@
-import { Stage, Container, Sprite, Graphics } from '@pixi/react';
+import { Stage, Container, Graphics } from '@pixi/react';
 import { useCityStore, TileType } from './cityLogic';
 import { useEffect, useState, useRef } from 'react';
 import { useGameState } from '../../state/gameState';
 import { Realm } from '../../core/realms';
+import { CityToolbar } from './CityToolbar';
 import * as PIXI from 'pixi.js';
 
 const TILE_SIZE = 32;
@@ -27,7 +28,7 @@ const Tile = ({ x, y, type, onClick }: { x: number, y: number, type: TileType, o
 };
 
 export const CityView = () => {
-    const { width, height, tiles, initializeCity, placeBuilding } = useCityStore();
+    const { width, tiles, initializeCity, placeBuilding, demolishBuilding } = useCityStore();
     const { money, subtractMoney, setRealm, setLotId } = useGameState();
 
     // Camera state
@@ -36,6 +37,9 @@ export const CityView = () => {
     const isDragging = useRef(false);
     const lastPos = useRef({ x: 0, y: 0 });
 
+    // Tool state
+    const [selectedTool, setSelectedTool] = useState<TileType>(TileType.HOUSE);
+
     useEffect(() => {
         if (tiles.length === 0) {
             initializeCity(20, 20);
@@ -43,11 +47,31 @@ export const CityView = () => {
     }, []);
 
     const handleTileClick = (x: number, y: number, type: TileType) => {
+        // If Bulldoze tool is selected
+        if (selectedTool === TileType.EMPTY) {
+            if (type !== TileType.EMPTY) {
+                // Demolish
+                const cost = 10;
+                if (money >= cost) {
+                    if (demolishBuilding(x, y)) {
+                        subtractMoney(cost);
+                    }
+                } else {
+                    alert("Not enough money to demolish!");
+                }
+            }
+            return;
+        }
+
         if (type === TileType.EMPTY) {
-            // Try to build a House
-            const cost = 100;
+            // Build selected tool
+            let cost = 0;
+            if (selectedTool === TileType.HOUSE) cost = 100;
+            if (selectedTool === TileType.BUSINESS) cost = 200;
+            if (selectedTool === TileType.PARK) cost = 50;
+
             if (money >= cost) {
-                if (placeBuilding(x, y, TileType.HOUSE)) {
+                if (placeBuilding(x, y, selectedTool)) {
                     subtractMoney(cost);
                 }
             } else {
@@ -89,7 +113,7 @@ export const CityView = () => {
 
     return (
         <div
-            className="w-full h-full bg-slate-900 overflow-hidden"
+            className="w-full h-full bg-slate-900 overflow-hidden relative"
             onMouseDown={onMouseDown}
             onMouseMove={onMouseMove}
             onMouseUp={onMouseUp}
@@ -114,10 +138,12 @@ export const CityView = () => {
                 </Container>
             </Stage>
 
-            <div className="absolute bottom-4 left-4 text-white bg-black/50 p-2 rounded pointer-events-none">
-                <p>Controls: Drag to Pan, Scroll to Zoom</p>
-                <p>Click Empty: Build House ($100)</p>
-                <p>Click House: Enter Interior</p>
+            <CityToolbar selectedTool={selectedTool} onSelectTool={setSelectedTool} />
+
+            <div className="absolute top-20 left-4 text-white bg-black/50 p-2 rounded pointer-events-none">
+                <p className="text-xs text-gray-400">Controls: Drag to Pan, Scroll to Zoom</p>
+                <p className="text-xs text-gray-400">Click Empty: Build Selected</p>
+                <p className="text-xs text-gray-400">Click House/Park: Enter Realm</p>
             </div>
         </div>
     );

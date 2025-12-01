@@ -111,16 +111,9 @@ export const useParkTDStore = create<ParkTDState>((set, get) => ({
     },
 
     placeTower: (x, y) => {
-        const { energy, towers, path } = get();
+        const { energy, towers } = get();
         const cost = 50;
         if (energy < cost) return false;
-
-        // Check collision with path (simple check: distance to any path segment < 1)
-        // Actually, just check if it's ON the path line segments.
-        // For grid based, we can just check if (x,y) is in the path list? 
-        // The path is points, but enemies move between them. 
-        // Let's assume towers can be placed anywhere except exactly on the path nodes for now to simplify.
-        // Better: Check distance to line segment.
 
         // Simple grid check:
         const isTowerAtLoc = towers.some(t => Math.round(t.x) === x && Math.round(t.y) === y);
@@ -145,7 +138,9 @@ export const useParkTDStore = create<ParkTDState>((set, get) => ({
         const state = get();
         if (!state.waveActive) return;
 
-        let { enemies, towers, projectiles, lives, waveActive, energy } = state;
+        let { enemies, towers, lives, energy } = state;
+        // Use a new variable for waveActive to avoid narrowing issues
+        let nextWaveActive = true;
         const now = Date.now() / 1000;
 
         // 1. Move Enemies
@@ -208,17 +203,17 @@ export const useParkTDStore = create<ParkTDState>((set, get) => ({
         // Check wave end
         if (nextEnemies.length === 0 && livesLost === 0 && enemies.length > 0) {
             // All killed
-            waveActive = false;
+            nextWaveActive = false;
         } else if (nextEnemies.length === 0 && enemies.length > 0) {
             // All gone (died or reached end)
-            waveActive = false;
+            nextWaveActive = false;
         }
 
         set({
             enemies: nextEnemies,
             towers,
             lives: lives - livesLost,
-            waveActive: nextEnemies.length > 0,
+            waveActive: nextWaveActive,
             energy
         });
     }

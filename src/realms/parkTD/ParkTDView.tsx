@@ -1,58 +1,15 @@
 import { Stage, Container, Graphics } from '@pixi/react';
-import { useParkTDStore, Point } from './parkTDLogic';
+import { useParkTDStore } from './parkTDLogic';
 import { useEffect } from 'react';
 import { useGameState } from '../../state/gameState';
 import { Realm } from '../../core/realms';
-import * as PIXI from 'pixi.js';
-
-const TILE_SIZE = 40;
-
-const PathView = ({ path }: { path: Point[] }) => {
-    const draw = (g: PIXI.Graphics) => {
-        g.clear();
-        g.lineStyle(20, 0x555555, 0.5); // Path background
-        g.moveTo(path[0].x * TILE_SIZE + TILE_SIZE / 2, path[0].y * TILE_SIZE + TILE_SIZE / 2);
-        for (let i = 1; i < path.length; i++) {
-            g.lineTo(path[i].x * TILE_SIZE + TILE_SIZE / 2, path[i].y * TILE_SIZE + TILE_SIZE / 2);
-        }
-    };
-    return <Graphics draw={draw} />;
-};
-
-const EnemyView = ({ x, y, hp, maxHp }: { x: number, y: number, hp: number, maxHp: number }) => {
-    const draw = (g: PIXI.Graphics) => {
-        g.clear();
-        g.beginFill(0xff0000);
-        g.drawCircle(0, 0, 10);
-        g.endFill();
-
-        // HP Bar
-        g.beginFill(0x000000);
-        g.drawRect(-10, -15, 20, 4);
-        g.beginFill(0x00ff00);
-        g.drawRect(-10, -15, 20 * (hp / maxHp), 4);
-    };
-    return <Graphics draw={draw} x={x * TILE_SIZE + TILE_SIZE / 2} y={y * TILE_SIZE + TILE_SIZE / 2} />;
-};
-
-const TowerView = ({ x, y }: { x: number, y: number }) => {
-    const draw = (g: PIXI.Graphics) => {
-        g.clear();
-        g.beginFill(0x0000ff);
-        g.drawRect(-15, -15, 30, 30);
-        g.endFill();
-        g.beginFill(0xccccff);
-        g.drawCircle(0, 0, 10); // Turret
-    };
-    return <Graphics draw={draw} x={x * TILE_SIZE + TILE_SIZE / 2} y={y * TILE_SIZE + TILE_SIZE / 2} />;
-};
 
 export const ParkTDView = () => {
     const {
-        width, height, path, enemies, towers, energy, lives, waveActive,
+        path, enemies, towers, energy, lives, waveActive, wave,
         initGame, startWave, updateGame, placeTower
     } = useParkTDStore();
-    const { setRealm, addMoney } = useGameState();
+    const { setRealm } = useGameState();
 
     // Game Loop
     useEffect(() => {
@@ -81,44 +38,99 @@ export const ParkTDView = () => {
 
     const handleClick = (e: React.MouseEvent) => {
         // Convert screen to grid
-        // Assuming canvas is at 0,0 for now or handling offset
-        // Simple approximation
+        // Assuming canvas is centered and 800x600
+        // We need to account for the canvas position relative to the window
         const rect = (e.target as HTMLElement).getBoundingClientRect();
-        const x = Math.floor((e.clientX - rect.left) / TILE_SIZE);
-        const y = Math.floor((e.clientY - rect.top) / TILE_SIZE);
+        const x = Math.floor((e.clientX - rect.left) / 40);
+        const y = Math.floor((e.clientY - rect.top) / 40);
         placeTower(x, y);
     };
 
     return (
-        <div className="w-full h-full bg-slate-900 flex flex-col items-center justify-center">
-            <div className="mb-4 text-white flex gap-8 text-xl font-bold">
-                <span>Lives: {lives}</span>
-                <span>Energy: {energy}</span>
-                <button
-                    onClick={startWave}
-                    disabled={waveActive}
-                    className={`px-4 py-1 rounded ${waveActive ? 'bg-gray-600' : 'bg-green-600 hover:bg-green-500'}`}
-                >
-                    {waveActive ? 'Wave Active...' : 'Start Wave'}
-                </button>
-                <button
-                    onClick={() => { addMoney(100); setRealm(Realm.CITY_VIEW); }}
-                    className="px-4 py-1 bg-red-600 rounded hover:bg-red-500"
-                >
-                    Exit
-                </button>
-            </div>
-
-            <div className="border-4 border-slate-700 rounded overflow-hidden" onClick={handleClick}>
-                <Stage width={width * TILE_SIZE} height={height * TILE_SIZE} options={{ backgroundColor: 0x222222 }}>
+        <div className="w-full h-full relative flex items-center justify-center">
+            <div className="rounded-2xl overflow-hidden shadow-2xl border-4 border-sims-ui-border" onClick={handleClick}>
+                <Stage width={800} height={600} options={{ backgroundColor: 0x2F7D45 }}>
                     <Container>
-                        <PathView path={path} />
-                        {towers.map(t => <TowerView key={t.id} x={t.x} y={t.y} />)}
-                        {enemies.map(e => <EnemyView key={e.id} x={e.x} y={e.y} hp={e.hp} maxHp={e.maxHp} />)}
+                        {/* Path */}
+                        <Graphics draw={(g) => {
+                            g.clear();
+                            g.lineStyle(40, 0x323843); // Road color
+                            g.moveTo(path[0].x * 40, path[0].y * 40);
+                            for (let i = 1; i < path.length; i++) {
+                                g.lineTo(path[i].x * 40, path[i].y * 40);
+                            }
+                        }} />
+
+                        {/* Towers */}
+                        {towers.map(t => (
+                            <Graphics key={t.id} draw={(g) => {
+                                g.clear();
+                                g.beginFill(0x3b82f6);
+                                g.drawCircle(t.x * 40, t.y * 40, 15);
+                                g.endFill();
+                            }} />
+                        ))}
+
+                        {/* Enemies */}
+                        {enemies.map(e => (
+                            <Graphics key={e.id} draw={(g) => {
+                                g.clear();
+                                g.beginFill(0xF97373); // Danger color
+                                g.drawCircle(e.x * 40, e.y * 40, 10);
+                                g.endFill();
+                                // HP Bar
+                                g.beginFill(0x000000);
+                                g.drawRect(e.x * 40 - 10, e.y * 40 - 20, 20, 4);
+                                g.beginFill(0x00ff00);
+                                g.drawRect(e.x * 40 - 10, e.y * 40 - 20, 20 * (e.hp / e.maxHp), 4);
+                            }} />
+                        ))}
                     </Container>
                 </Stage>
             </div>
-            <p className="text-gray-500 mt-2">Click to place tower (50 Energy)</p>
+
+            {/* UI Overlay */}
+            <div className="absolute top-24 left-1/2 -translate-x-1/2 bg-sims-ui/90 backdrop-blur-sm p-4 rounded-xl shadow-lg border border-sims-ui-border flex gap-8 pointer-events-none">
+                <div className="flex flex-col items-center">
+                    <span className="text-xs text-gray-400 font-bold uppercase">Lives</span>
+                    <span className="text-2xl font-bold text-sims-danger">{lives}</span>
+                </div>
+                <div className="flex flex-col items-center">
+                    <span className="text-xs text-gray-400 font-bold uppercase">Energy</span>
+                    <span className="text-2xl font-bold text-yellow-500">{energy}</span>
+                </div>
+                <div className="flex flex-col items-center">
+                    <span className="text-xs text-gray-400 font-bold uppercase">Wave</span>
+                    <span className="text-2xl font-bold text-sims-text">{wave}</span>
+                </div>
+            </div>
+
+            <div className="absolute bottom-8 flex gap-4 pointer-events-auto">
+                <button
+                    onClick={startWave}
+                    disabled={waveActive}
+                    className={`
+            px-8 py-3 rounded-xl font-bold text-white shadow-lg transition-all
+            ${waveActive
+                            ? 'bg-gray-400 cursor-not-allowed'
+                            : 'bg-sims-accent hover:bg-emerald-500 hover:-translate-y-1'}
+          `}
+                >
+                    {waveActive ? 'Wave in Progress...' : 'Start Wave'}
+                </button>
+
+                <button
+                    onClick={() => setRealm(Realm.CITY_VIEW)}
+                    className="px-8 py-3 rounded-xl font-bold bg-white text-sims-text shadow-lg hover:bg-gray-50 transition-all border border-sims-ui-border"
+                >
+                    Exit Park
+                </button>
+            </div>
+
+            {/* Instructions */}
+            <div className="absolute top-24 left-4 bg-white/80 backdrop-blur p-3 rounded-xl shadow-sm pointer-events-none border border-sims-ui-border max-w-xs">
+                <p className="text-sm text-sims-text">Click anywhere to place a tower (Cost: 50 Energy)</p>
+            </div>
         </div>
     );
 };

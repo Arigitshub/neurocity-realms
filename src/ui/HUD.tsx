@@ -1,32 +1,40 @@
 import { useGameState } from '../state/gameState';
+import { Coins, Users, Smile } from 'lucide-react';
 
 export const HUD = () => {
-    const { money, population, happiness, currentRealm } = useGameState();
+  const { money, population, happiness } = useGameState();
 
-    return (
-        <div className="fixed top-0 left-0 w-full p-4 pointer-events-none flex justify-between items-start z-40">
-            <div className="bg-slate-900/90 text-white p-3 rounded-lg shadow-xl pointer-events-auto border border-slate-700">
-                <div className="flex gap-6 text-sm font-mono">
-                    <div className="flex flex-col">
-                        <span className="text-gray-400 text-xs">MONEY</span>
-                        <span className="text-green-400 font-bold">${money.toLocaleString()}</span>
-                    </div>
-                    <div className="flex flex-col">
-                        <span className="text-gray-400 text-xs">POPULATION</span>
-                        <span className="text-blue-400 font-bold">{population.toLocaleString()}</span>
-                    </div>
-                    <div className="flex flex-col">
-                        <span className="text-gray-400 text-xs">HAPPINESS</span>
-                        <span className="text-yellow-400 font-bold">{happiness}%</span>
-                    </div>
-                </div>
-            </div>
+  return (
+    <div className="fixed top-4 left-4 z-40 flex flex-col gap-2 pointer-events-none">
+      <div className="bg-sims-ui/90 backdrop-blur-sm p-4 rounded-2xl shadow-lg border border-sims-ui-border pointer-events-auto min-w-[200px]">
+        <h1 className="text-xl font-bold text-sims-accent mb-3 tracking-tight">Neurocity</h1>
 
-            <div className="bg-slate-900/90 text-white px-4 py-2 rounded-full shadow-xl border border-slate-700">
-                <span className="text-xs font-bold tracking-widest text-purple-400">
-                    {currentRealm.replace(/_/g, ' ')}
-                </span>
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sims-text">
+              <Coins size={18} className="text-yellow-500" />
+              <span className="font-semibold text-sm">Funds</span>
             </div>
+            <span className="font-bold text-lg">${money.toLocaleString()}</span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sims-text">
+              <Users size={18} className="text-blue-500" />
+              <span className="font-semibold text-sm">Pop</span>
+            </div>
+            <span className="font-bold text-lg">{population.toLocaleString()}</span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 text-sims-text">
+              <Smile size={18} className="text-sims-accent" />
+              <span className="font-semibold text-sm">Happy</span>
+            </div>
+            <span className="font-bold text-lg">{happiness}%</span>
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 };

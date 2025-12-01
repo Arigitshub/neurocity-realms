@@ -2,18 +2,23 @@ import { useGameState } from '../../state/gameState';
 import { Realm } from '../../core/realms';
 
 export const InteriorView = () => {
-    const { setRealm } = useGameState();
+    const { currentLotId, setRealm } = useGameState();
 
     return (
-        <div className="w-full h-full bg-amber-900/20 flex items-center justify-center">
-            <div className="bg-white p-8 rounded-lg shadow-2xl max-w-md text-center">
-                <h2 className="text-2xl font-bold text-gray-900 mb-4">Interior View</h2>
-                <p className="text-gray-600 mb-6">
-                    You are inside a building. This is a placeholder for the interior simulation.
-                </p>
+        <div className="w-full h-full flex items-center justify-center p-8">
+            <div className="bg-sims-ui/90 backdrop-blur-md p-8 rounded-3xl shadow-2xl border border-sims-ui-border max-w-2xl w-full text-center">
+                <h1 className="text-4xl font-bold text-sims-text mb-2">Interior View</h1>
+                <p className="text-xl text-sims-accent font-medium mb-8">{currentLotId}</p>
+
+                <div className="bg-gray-50 rounded-2xl p-12 mb-8 border border-dashed border-gray-300">
+                    <p className="text-gray-400 italic">
+                        Interior customization coming soon...
+                    </p>
+                </div>
+
                 <button
                     onClick={() => setRealm(Realm.CITY_VIEW)}
-                    className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+                    className="px-8 py-3 rounded-xl font-bold bg-sims-text text-white shadow-lg hover:bg-gray-800 hover:-translate-y-1 transition-all"
                 >
                     Back to City
                 </button>

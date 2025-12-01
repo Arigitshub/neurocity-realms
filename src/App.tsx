@@ -24,11 +24,11 @@ function App() {
     };
 
     return (
-        <div className="w-full h-screen bg-black overflow-hidden relative">
+        <div className="w-full h-screen bg-gradient-to-b from-sims-sky-start to-sims-sky-end overflow-hidden relative font-sans text-sims-text">
             <GameLoop />
             <HUD />
             <RealmDebugOverlay />
-            <main className="w-full h-full">
+            <main className="w-full h-full flex items-center justify-center">
                 {renderRealm()}
             </main>
         </div>

@@ -1,4 +1,5 @@
 import { TileType } from './cityLogic';
+import { Home, Briefcase, Trees, Hammer } from 'lucide-react';
 
 interface CityToolbarProps {
     selectedTool: TileType;
@@ -7,29 +8,39 @@ interface CityToolbarProps {
 
 export const CityToolbar = ({ selectedTool, onSelectTool }: CityToolbarProps) => {
     const tools = [
-        { type: TileType.HOUSE, label: 'House', cost: 100, color: 'bg-blue-600' },
-        { type: TileType.BUSINESS, label: 'Business', cost: 200, color: 'bg-yellow-600' },
-        { type: TileType.PARK, label: 'Park', cost: 50, color: 'bg-green-600' },
-        { type: TileType.EMPTY, label: 'Bulldoze', cost: 10, color: 'bg-red-600' },
+        { type: TileType.HOUSE, label: 'House', cost: 100, icon: Home, color: 'text-blue-500' },
+        { type: TileType.BUSINESS, label: 'Business', cost: 200, icon: Briefcase, color: 'text-yellow-500' },
+        { type: TileType.PARK, label: 'Park', cost: 50, icon: Trees, color: 'text-green-500' },
+        { type: TileType.EMPTY, label: 'Bulldoze', cost: 10, icon: Hammer, color: 'text-sims-danger' },
     ];
 
     return (
-        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-slate-900/90 p-2 rounded-xl border border-slate-700 flex gap-2 shadow-xl pointer-events-auto">
-            {tools.map((tool) => (
-                <button
-                    key={tool.label}
-                    onClick={() => onSelectTool(tool.type)}
-                    className={`
-            flex flex-col items-center justify-center w-24 h-20 rounded-lg transition-all
-            ${selectedTool === tool.type
-                            ? `${tool.color} ring-2 ring-white scale-105`
-                            : 'bg-slate-800 hover:bg-slate-700 text-gray-400'}
-          `}
-                >
-                    <span className="font-bold text-white">{tool.label}</span>
-                    <span className="text-xs text-white/80">${tool.cost}</span>
-                </button>
-            ))}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 bg-sims-ui/90 backdrop-blur-sm p-2 rounded-2xl border border-sims-ui-border flex gap-3 shadow-2xl pointer-events-auto">
+            {tools.map((tool) => {
+                const isSelected = selectedTool === tool.type;
+                const Icon = tool.icon;
+
+                return (
+                    <button
+                        key={tool.label}
+                        onClick={() => onSelectTool(tool.type)}
+                        className={`
+              flex flex-col items-center justify-center w-20 h-20 rounded-xl transition-all duration-200
+              ${isSelected
+                                ? 'bg-gray-100 scale-110 shadow-inner ring-2 ring-sims-accent'
+                                : 'hover:bg-gray-50 hover:-translate-y-1'}
+            `}
+                    >
+                        <div className={`p-2 rounded-full ${isSelected ? 'bg-white shadow-sm' : ''}`}>
+                            <Icon size={24} className={tool.color} />
+                        </div>
+                        <span className={`text-xs font-bold mt-1 ${isSelected ? 'text-sims-text' : 'text-gray-400'}`}>
+                            {tool.label}
+                        </span>
+                        <span className="text-[10px] text-gray-400 font-mono">${tool.cost}</span>
+                    </button>
+                );
+            })}
         </div>
     );
 };

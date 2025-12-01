@@ -12,16 +12,31 @@ const TILE_SIZE = 32;
 const Tile = ({ x, y, type, onClick }: { x: number, y: number, type: TileType, onClick: () => void }) => {
     const draw = (g: PIXI.Graphics) => {
         g.clear();
-        g.lineStyle(1, 0x333333);
 
-        let color = 0x1a1a1a; // Empty
-        if (type === TileType.HOUSE) color = 0x3b82f6; // Blue
-        if (type === TileType.BUSINESS) color = 0xeab308; // Yellow
-        if (type === TileType.PARK) color = 0x22c55e; // Green
-
-        g.beginFill(color);
+        // Draw base grass
+        g.beginFill(0x2F7D45); // sims-grass
+        g.lineStyle(1, 0x266B39); // slightly darker border
         g.drawRect(0, 0, TILE_SIZE, TILE_SIZE);
         g.endFill();
+
+        // Draw content
+        if (type !== TileType.EMPTY) {
+            let color = 0x000000;
+            if (type === TileType.HOUSE) color = 0x3b82f6; // Blue
+            if (type === TileType.BUSINESS) color = 0xeab308; // Yellow
+            if (type === TileType.PARK) color = 0x00C896; // sims-accent
+
+            // Shadow
+            g.beginFill(0x000000, 0.2);
+            g.drawRect(4, 4, TILE_SIZE - 8, TILE_SIZE - 8);
+            g.endFill();
+
+            // Building
+            g.beginFill(color);
+            g.lineStyle(2, 0xFFFFFF, 0.5);
+            g.drawRect(2, 2, TILE_SIZE - 4, TILE_SIZE - 4);
+            g.endFill();
+        }
     };
 
     return <Graphics draw={draw} x={x * TILE_SIZE} y={y * TILE_SIZE} interactive={true} pointerdown={onClick} />;
@@ -113,15 +128,23 @@ export const CityView = () => {
 
     return (
         <div
-            className="w-full h-full bg-slate-900 overflow-hidden relative"
+            className="w-full h-full overflow-hidden relative"
             onMouseDown={onMouseDown}
             onMouseMove={onMouseMove}
             onMouseUp={onMouseUp}
             onMouseLeave={onMouseUp}
             onWheel={onWheel}
         >
-            <Stage width={window.innerWidth} height={window.innerHeight} options={{ backgroundColor: 0x0f172a }}>
+            <Stage width={window.innerWidth} height={window.innerHeight} options={{ backgroundAlpha: 0 }}>
                 <Container x={position.x} y={position.y} scale={scale}>
+                    {/* Board Background Shadow */}
+                    <Graphics draw={(g) => {
+                        g.clear();
+                        g.beginFill(0x000000, 0.2);
+                        g.drawRect(10, 10, width * TILE_SIZE, 20 * TILE_SIZE); // Assuming height is 20
+                        g.endFill();
+                    }} />
+
                     {tiles.map((type, i) => {
                         const x = i % width;
                         const y = Math.floor(i / width);
@@ -140,10 +163,9 @@ export const CityView = () => {
 
             <CityToolbar selectedTool={selectedTool} onSelectTool={setSelectedTool} />
 
-            <div className="absolute top-20 left-4 text-white bg-black/50 p-2 rounded pointer-events-none">
-                <p className="text-xs text-gray-400">Controls: Drag to Pan, Scroll to Zoom</p>
-                <p className="text-xs text-gray-400">Click Empty: Build Selected</p>
-                <p className="text-xs text-gray-400">Click House/Park: Enter Realm</p>
+            <div className="absolute top-24 left-4 text-sims-text bg-white/80 backdrop-blur p-3 rounded-xl shadow-sm pointer-events-none border border-sims-ui-border">
+                <p className="text-xs font-bold uppercase text-gray-400 mb-1">Controls</p>
+                <p className="text-xs">Drag to Pan • Scroll to Zoom</p>
             </div>
         </div>
     );
